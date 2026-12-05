@@ -5,6 +5,12 @@
       <plugin filename="gz_ros2_control-system"
               name="gz_ros2_control::GazeboSimROS2ControlPlugin">
         <parameters>${controllers_file}</parameters>
+
+        <ros>
+          <remapping>/mecanum_drive_controller/odometry:=/odom</remapping>
+          <remapping>/mecanum_drive_controller/tf_odometry:=/tf</remapping>
+        </ros>
+
       </plugin>
     </gazebo>
   </xacro:macro>

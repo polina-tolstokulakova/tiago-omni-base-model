@@ -34,13 +34,13 @@ def generate_launch_description():
     declare_robot_prefix_cmd = DeclareLaunchArgument(
         name='robot_prefix',
         default_value='/',
-        description=""
+        description="Префикс топиков робота: '/' для root namespace, '/<ns>/' для namespace"
     )
 
     declare_use_sim_time_cmd = DeclareLaunchArgument(
         name='use_sim_time',
         default_value='true',
-        description=''
+        description='Использовать время симуляции (Gazebo), если true'
     )
 
     declare_params_file_cmd = DeclareLaunchArgument(
@@ -52,6 +52,8 @@ def generate_launch_description():
     )
 
     remappings = [('/tf', 'tf'), ('/tf_static', 'tf_static')]
+    # mecanum_drive_controller слушает <controller>/reference и ожидает
+    # geometry_msgs/msg/TwistStamped (см. enable_stamped_cmd_vel: true).
     cmd_vel_remappings = remappings + [
         ('cmd_vel', 'mecanum_drive_controller/reference')
     ]
@@ -69,6 +71,16 @@ def generate_launch_description():
         package='nav2_planner',
         executable='planner_server',
         name='planner_server',
+        output='screen',
+        parameters=[configured_params],
+        remappings=remappings,
+    )
+
+    # Сглаживатель пути: нужен узлу SmoothPath в дереве поведения.
+    smoother_cmd = Node(
+        package='nav2_smoother',
+        executable='smoother_server',
+        name='smoother_server',
         output='screen',
         parameters=[configured_params],
         remappings=remappings,
@@ -108,6 +120,7 @@ def generate_launch_description():
 
     ld.add_action(bt_navigator_cmd)
     ld.add_action(planner_cmd)
+    ld.add_action(smoother_cmd)
     ld.add_action(controller_cmd)
     ld.add_action(behavior_cmd)
     ld.add_action(lifecycle_manager_cmd)

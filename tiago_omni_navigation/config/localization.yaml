@@ -42,8 +42,7 @@ amcl:
     beam_skip_threshold: 0.3
     do_beamskip: false
     lambda_short: 0.1
-    laser_likelihood_max_dist: 2.0
-
+    laser_likelihood_max_dist: 2.0    
     laser_max_range: 12.0
     laser_min_range: 0.1
     laser_model_type: "likelihood_field"
